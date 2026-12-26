@@ -494,8 +494,8 @@ pub fn paint(painter: &Painter, rect: Rect, icon: Icon, color: Color32) {
         Folder => pen.closed(&[(1.5, 4.0), (6.0, 4.0), (7.5, 5.5), (14.5, 5.5), (14.5, 13.0), (1.5, 13.0)]),
         Comp => {
             pen.rect(2.0, 3.0, 14.0, 13.0);
-            pen.rect_fill(4.0, 5.0, 8.0, 9.0);
             pen.rect(7.0, 7.5, 12.0, 11.0);
+        pen.fill(&[(6.0, 5.5), (6.0, 10.5), (10.5, 8.0)]);
         }
         Footage => {
             pen.rect(2.0, 3.0, 14.0, 13.0);
