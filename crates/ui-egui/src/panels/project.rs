@@ -37,6 +37,29 @@ fn item_icon(it: &Item) -> Icon {
     }
 }
 
+/// One unmistakable colour per project-item type, so comps and media never
+/// read as the same dim-grey rectangle in the list.
+fn item_icon_color(it: &Item) -> Color32 {
+    match &it.kind {
+        ItemKind::Folder => Color32::from_rgb(0xe8, 0xc8, 0x4a),
+        ItemKind::Comp(_) => Color32::from_rgb(0x6e, 0xa8, 0xff),
+        ItemKind::Solid(_) => Color32::from_rgb(0xe5, 0x5e, 0x5e),
+        ItemKind::Footage(f) => match f.kind {
+            effectcraft_engine::project::FootageKind::Still
+            | effectcraft_engine::project::FootageKind::Sequence => {
+                Color32::from_rgb(0x4a, 0xd1, 0x7a)
+            }
+            effectcraft_engine::project::FootageKind::Audio => {
+                Color32::from_rgb(0xc0, 0x86, 0xe8)
+            }
+            effectcraft_engine::project::FootageKind::Model => {
+                Color32::from_rgb(0x4a, 0xd1, 0xe8)
+            }
+            _ => Color32::from_rgb(0xf5, 0x9e, 0x0b),
+        },
+    }
+}
+
 /// Duration as AE prints it in the Project panel header: `0:00:10:00` (h:mm:ss:ff).
 pub fn fmt_dur(secs: f64, fps: f64) -> String {
     let fpsi = fps.round().max(1.0) as i64;
@@ -506,7 +529,7 @@ fn details_header(app: &mut EffectcraftApp, ui: &mut egui::Ui, p: &egui::Painter
                     let [w, h] = tex.size();
                     p.image(tex.id(), fit(thumb, w as f32, h as f32), Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)), Color32::WHITE);
                 }
-                None => icons::paint(p, Rect::from_center_size(thumb.center(), vec2(24.0, 24.0)), item_icon(&it), t.text_dim),
+                None => icons::paint(p, Rect::from_center_size(thumb.center(), vec2(24.0, 24.0)), item_icon(&it), item_icon_color(&it)),
             },
         }
         app.auto.add("project.thumbnail", thumb, &it.name);
@@ -1561,7 +1584,7 @@ pub fn show(app: &mut EffectcraftApp, ui: &mut egui::Ui, rect: Rect) {
         if it.is_folder() {
             folder_twirl(app, ui, &g, it);
         }
-        icons::paint(&lp, Rect::from_center_size(pos2(x0 + 18.0, r.center().y), vec2(14.0, 14.0)), item_icon(it), t.text_dim);
+        icons::paint(&lp, Rect::from_center_size(pos2(x0 + 18.0, r.center().y), vec2(14.0, 14.0)), item_icon(it), item_icon_color(it));
         proxy_indicator(app, ui, &g, it, &mut actions);
         // Footage (or the proxy in use) that can't be decoded (no decoder for its codec /
         // profile): a warning marker at the end of the name cell, the reason on hover.
